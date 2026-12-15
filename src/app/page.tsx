@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import HomeClient from "./HomeClient";
+import Aktuellt from "@/components/home/Aktuellt";
 import { pageMeta } from "@/lib/seo";
 
 export const metadata: Metadata = pageMeta({
@@ -14,7 +15,8 @@ export const metadata: Metadata = pageMeta({
 });
 
 // Serverskal för startsidan. Sidfoten renderas av root-layouten (på servern),
-// så dess data (t.ex. CITIES) hamnar inte i startsidans JavaScript.
+// så dess data (t.ex. CITIES) hamnar inte i startsidans JavaScript. Aktuellt-
+// rutan renderas här av samma skäl och skickas in som prop.
 export default function Home() {
-  return <HomeClient />;
+  return <HomeClient aktuellt={<Aktuellt />} />;
 }

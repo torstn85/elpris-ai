@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef, useCallback, type ReactNode } from "react";
 import Link from "next/link";
 import NavBar from "@/components/NavBar";
 import Chatbot from "@/components/dynamic/Chatbot";
@@ -97,7 +97,7 @@ function priceAccentColor(avg: number | null): string {
 // ─── Page ────────────────────────────────────────────────────────────────────
 
 /** Startsidans klientdel. Sidfoten renderas av root-layouten (på servern). */
-export default function HomeClient() {
+export default function HomeClient({ aktuellt }: { aktuellt?: ReactNode }) {
   const [prices, setPrices] = useState<PricesResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -329,6 +329,9 @@ export default function HomeClient() {
             </div>
           )}
         </section>
+
+        {/* ── 1a. Aktuellt (serverkomponent från page.tsx) ── */}
+        {aktuellt}
 
         {/* ── 1b. Intro-sektion ── */}
         <section className="py-6">

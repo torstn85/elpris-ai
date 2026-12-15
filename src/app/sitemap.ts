@@ -3,6 +3,7 @@ import path from "path";
 import matter from "gray-matter";
 import type { MetadataRoute } from "next";
 import { CITIES } from "@/lib/cities";
+import { ELSKATT } from "@/content/elskatt";
 
 const BASE_URL = "https://www.elpris.ai";
 const CONTENT_DIR = path.join(process.cwd(), "src/content/guider");
@@ -75,6 +76,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       url: `${BASE_URL}/elpris-historik`,
       lastModified: now,
       changeFrequency: "daily",
+      priority: 0.8,
+    },
+    {
+      url: `${BASE_URL}/elskatt`,
+      lastModified: new Date(ELSKATT.updated),
+      changeFrequency: "weekly",
       priority: 0.8,
     },
     ...(process.env.NEXT_PUBLIC_GAMES_ENABLED === "true"

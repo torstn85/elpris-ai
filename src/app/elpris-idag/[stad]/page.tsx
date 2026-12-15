@@ -409,6 +409,15 @@ export default async function StadPage({ params }: PageProps) {
               </Link>
               .
             </p>
+            {city.reducedEnergyTax && (
+              <p className="text-base text-[#8fafc9] leading-relaxed mt-4">
+                {city.name} har nedsatt energiskatt. Läs mer om{' '}
+                <Link href="/elskatt" className={LINK_CLASS}>
+                  elskatten 2026 och 2027
+                </Link>
+                .
+              </p>
+            )}
           </section>
 
           <section className="mb-12">

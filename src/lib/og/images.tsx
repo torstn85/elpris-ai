@@ -55,6 +55,7 @@ export const ogTomorrowUrl = (iso: string, published: boolean) =>
 
 export const ogCityUrl = (slug: string, iso: string = stockholmISODate()) => absoluteUrl(`/og/stad/${slug}/${iso}`);
 export const OG_HISTORY_URL = absoluteUrl("/og/elpris-historik");
+export const OG_ELSKATT_URL = absoluteUrl("/og/elskatt");
 
 // ─── Bilder ──────────────────────────────────────────────────────────────────
 
@@ -74,6 +75,10 @@ export function renderHistoryOg() {
     { heading: "Elpris historik", sub: "Månadssnitt för SE1–SE4 sedan november 2021", footer: SOURCE_NOTE },
     CACHE_LONG,
   );
+}
+
+export function renderElskattOg() {
+  return renderOgImage({ heading: "Elskatt 2027", sub: "Senaste läget och räknare", footer: "Uppdateras när något beslutas" }, CACHE_LONG);
 }
 
 export function renderGuideOg(title: string, category: string) {
