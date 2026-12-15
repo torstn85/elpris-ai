@@ -51,6 +51,8 @@ Skriv ALDRIG exakta kr-belopp för Grön teknik-besparing. Installatörens offer
 - **Undantag — Elduellen och chatbotens kostnadsverktyg:** Elduellen och chatbotens `calculate_cost` (src/lib/costTool.ts) räknar kostnad som kWh × (dagens spot + energiskatt) × 1,25, med nedsatt energiskatt för städer med `reducedEnergyTax` i cities.ts, märkt "exkl. nätavgift och elhandlarens påslag". Inga påhittade belopp för nätavgift eller påslag — chatten säger att de tillkommer och varierar mellan bolag. Gäller bara dessa två — övriga räkneexempel använder totalt inköpspris.
 - Energiskatt 2027 (läget 15 december 2026): riksdagens budgetbeslut 9 december 2026 slopade inte indexeringen → enligt nuvarande lag 36,2 öre/kWh exkl. moms från 1 januari 2027. Energiminister Carl-Oskar Bohlin sade 13 december 2026 i SVT:s Agenda att regeringen ska ta bort indexeringen så snabbt som möjligt. Inget beslut fattat. Nedsatt nivå 2027 okänd. Skriv aldrig en 2027-nivå som fakta – hänvisa till /elskatt. ENERGY_TAX_ORE ändras först när beslut finns.
 - Indexering: energiskatten på el räknas upp årligen enligt lagen om skatt på energi; stoppas bara genom lagändring.
+- Indexeringen följer bara KPI: skatten räknas årligen om efter förändringen i konsumentprisindex juni–juni, inget BNP-tillägg (11 kap. 3 § LSE, enligt regeringens promemoria Slopad indexering av energiskatten på el, mars 2026).
+- Sänkningen 1 januari 2026 var 7,9 öre exkl. moms = 9,875 öre/kWh inkl. moms (regeringen, september 2025).
 
 ## Skattereduktion för mikroproduktion (såld solel)
 

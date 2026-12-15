@@ -105,7 +105,7 @@ export const ELSKATT: Elskatt = {
     {
       date: "2026-03",
       label: "Mars 2026",
-      text: "Den dåvarande regeringen skickar på remiss ett förslag om att slopa indexeringen och låta 36,0 öre gälla även 2027.",
+      text: "Regeringen skickar på remiss ett förslag om att slopa indexeringen och låta 36,0 öre gälla även 2027.",
       sources: [SRC.pm],
     },
     {
