@@ -7,7 +7,7 @@ import PageReading from "@/components/layout/PageReading";
 import ElskattCalculator from "@/components/elskatt/ElskattCalculator";
 import { ELSKATT } from "@/content/elskatt";
 import { CITIES } from "@/lib/cities";
-import { extraIfIndexed, inclVat, oreDiff, savingVsPrevious, taxPerYear } from "@/lib/elskatt";
+import { inclVat, oreDiff, savingVsPrevious, taxPerYear } from "@/lib/elskatt";
 import { formatDayLong } from "@/lib/format/date";
 import { decimal, krInt, ore1 } from "@/lib/format/ore";
 import { OG_ELSKATT_URL } from "@/lib/og/images";
@@ -22,10 +22,13 @@ const NB = " ";
 
 const { updated, current, previous, next, timeline } = ELSKATT;
 
+/** "2027-02-01" → "1 februari" (vanliga mellanslag, för meta-beskrivningen). */
+const formatDayMonth = (iso: string) => formatDayLong(iso).replace(/\u00A0/g, " ").replace(/ \d{4}$/, "");
+
 export const metadata: Metadata = pageMeta({
   path: "/elskatt",
   title: "Elskatt 2027 – senaste läget om energiskatten på el",
-  description: `Energiskatten på el är ${ore1(current.ordinary)} öre/kWh exkl. moms ${current.year}. Riksdagen har inte stoppat indexeringen till ${next.year} – regeringen säger att den ska bort. Senaste läget, tidslinje och räknare.`,
+  description: `Energiskatten på el blir ${ore1(next.january)} öre/kWh från 1 januari ${next.year}. Regeringen föreslår ${ore1(next.proposed)} öre från ${formatDayMonth(next.proposedFrom)}. Senaste läget, tidslinje och räknare.`,
   type: "article",
   image: { url: OG_ELSKATT_URL, alt: "Elskatt 2027 – senaste läget och räknare" },
 });
@@ -62,6 +65,7 @@ function joinSv<T>(items: T[], render: (item: T, i: number) => ReactNode): React
 
 export default function ElskattPage() {
   const updatedLabel = formatDayLong(updated);
+  const proposedFromLabel = formatDayLong(next.proposedFrom);
   const villa = 20_000;
   const flat = 2_000;
   const reducedCities = REDUCED_CITY_SLUGS.map((s) => CITIES[s]).filter(Boolean);
@@ -74,7 +78,7 @@ export default function ElskattPage() {
     },
     {
       question: `Höjs elskatten ${next.year}?`,
-      answer: `Enligt nuvarande lag räknas den upp till ${oreKwh(next.ifIndexed)} exkl. moms den 1 januari ${next.year}, eftersom riksdagen inte stoppade indexeringen i budgetbeslutet den 9 december 2026. Regeringen har sagt att den ska ta bort indexeringen, men inget beslut är fattat (${updatedLabel}).`,
+      answer: `Ja, den 1 januari ${next.year} räknas den upp till ${oreKwh(next.january)} exkl. moms, eftersom riksdagen inte stoppade indexeringen i budgetbeslutet den 9 december 2026. Regeringen har föreslagit att den sänks tillbaka till ${ore(next.proposed)} från den ${proposedFromLabel}. Riksdagen har inte beslutat (${updatedLabel}).`,
     },
     {
       question: "Hur mycket elskatt betalar jag per år?",
@@ -146,14 +150,13 @@ export default function ElskattPage() {
               <span className="text-white">Elskatt</span>
             </nav>
             <h1 className="font-extrabold text-4xl md:text-5xl tracking-tight">{H1}</h1>
-            {/* Gäller status "osäker". När status blir "beslutad" byts andra och
-                tredje meningen mot den beslutade nivån (se spec B.2). */}
+            {/* Gäller status "föreslagen". Skrivs om när riksdagen har röstat. */}
             <p className="text-[#e2eaf4] text-base md:text-lg leading-relaxed">
               Energiskatten på el är <strong className="text-white">{oreKwh(current.ordinary)} exkl. moms</strong> under{" "}
-              {current.year}, eller {oreInkl(current.ordinary)} inkl. moms. Vid årsskiftet ska den enligt nuvarande lag
-              räknas upp till {ore(next.ifIndexed)}, eftersom riksdagen inte stoppade den årliga indexeringen i
-              budgetbeslutet den 9 december. Energiministern har sagt att regeringen ska ta bort indexeringen så snabbt
-              som möjligt, men något beslut finns inte än.
+              {current.year}, eller {oreInkl(current.ordinary)} inkl. moms. Den 1 januari {next.year} räknas den upp till{" "}
+              {ore(next.january)} ({oreInkl(next.january)} inkl. moms), eftersom riksdagen inte stoppade den årliga
+              indexeringen i budgetbeslutet den 9 december. Regeringen föreslog den 21 december att skatten sänks
+              tillbaka till {ore(next.proposed)} från den {proposedFromLabel}. Riksdagen har inte röstat om förslaget än.
             </p>
             <p className="text-sm text-[#8fafc9]">
               Senast uppdaterad {updatedLabel} · Vi uppdaterar sidan när något beslutas.
@@ -170,17 +173,16 @@ export default function ElskattPage() {
                 {oreInkl(current.reduced)} inkl. moms).
               </li>
               <li>
-                <strong className="text-white">{next.year}, om indexeringen inte stoppas:</strong>{" "}
-                {oreKwh(next.ifIndexed)} exkl. moms – {oreInkl(oreDiff(next.ifIndexed, current.ordinary))} mer per kWh
-                inkl. moms.
+                <strong className="text-white">1 januari {next.year}:</strong> {oreKwh(next.january)} exkl. moms (
+                {oreInkl(next.january)} inkl. moms) enligt gällande lag.
               </li>
               <li>
-                <strong className="text-white">{next.year}, om regeringens besked genomförs:</strong> oförändrat{" "}
-                {ore(next.ifStopped)}.
+                <strong className="text-white">Från {proposedFromLabel}, om riksdagen säger ja:</strong>{" "}
+                {ore(next.proposed)} ({oreInkl(next.proposed)} inkl. moms). Föreslaget av regeringen 21 december 2026.
               </li>
               <li>
                 <strong className="text-white">Nedsatt nivå {next.year}:</strong>{" "}
-                {next.reduced === null ? "inte känd än." : `${oreKwh(next.reduced)} exkl. moms.`}
+                {next.reduced === null ? "inte publicerad än." : `${oreKwh(next.reduced)} exkl. moms.`}
               </li>
             </ul>
           </section>
@@ -190,10 +192,9 @@ export default function ElskattPage() {
             <h2 className={H2}>Vad betalar du i elskatt?</h2>
             <ElskattCalculator />
             <p className={`${P} mt-6`}>
-              För en villa med elvärme som använder {kwh(villa)} om året betyder{" "}
-              {ore(oreDiff(next.ifIndexed, current.ordinary))} högre energiskatt ungefär {kr(extraIfIndexed(villa))} mer
-              om året inkl. moms. Sänkningen till {current.year} från {ore1(previous.ordinary)} till{" "}
-              {ore(current.ordinary)} motsvarar för samma villa ungefär {kr(savingVsPrevious(villa))} om året.
+              Regeringen räknar med att förslaget sparar ett hushåll som använder {kwh(villa)} om året {kr(next.govSavingsKr)} under{" "}
+              {next.year}, jämfört med om {ore(next.january)} gällt hela året. Sänkningen till {current.year} från {ore1(previous.ordinary)} till{" "}
+              {ore(current.ordinary)} motsvarar för samma hushåll ungefär {kr(savingVsPrevious(villa))} om året.
             </p>
           </section>
 
@@ -234,7 +235,7 @@ export default function ElskattPage() {
               {oreKwh(current.reduced)} exkl. moms {current.year}, eller {oreInkl(current.reduced)} inkl. moms. Det gäller
               samtliga kommuner i Norrbottens, Västerbottens och Jämtlands län samt Sollefteå, Ånge, Örnsköldsvik,
               Ljusdal, Torsby, Malung-Sälen, Mora, Orsa och Älvdalen. Nedsättningen gäller inte industri, jord- och
-              skogsbruk. Vilken nivå som gäller {next.year} är inte känt än.
+              skogsbruk. Vilken nivå som gäller {next.year} är inte publicerad än.
             </p>
             <p className={P}>
               Elpris idag i{" "}

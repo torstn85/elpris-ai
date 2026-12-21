@@ -6,7 +6,7 @@
 import { useState } from "react";
 import { ELSKATT } from "@/content/elskatt";
 import { extraIfIndexed, savingVsPrevious, taxPerYear } from "@/lib/elskatt";
-import { krInt } from "@/lib/format/ore";
+import { krInt, ore1 } from "@/lib/format/ore";
 
 const NB = " ";
 const DEFAULT_KWH = 20_000;
@@ -33,7 +33,7 @@ export default function ElskattCalculator() {
   if (!reduced) {
     rows.push(
       { label: `Lägre än med ${previous.year} års nivå`, value: kr(savingVsPrevious(kwh)) },
-      { label: `Mer per år ${next.year} om indexeringen inte stoppas`, value: kr(extraIfIndexed(kwh)) },
+      { label: `Mer om ${ore1(next.january)}${NB}öre skulle gälla hela ${next.year}`, value: kr(extraIfIndexed(kwh)) },
     );
   }
 
@@ -99,7 +99,7 @@ export default function ElskattCalculator() {
         ))}
       </dl>
       {reduced && next.reduced === null && (
-        <p className="mt-3 text-sm text-[#e2eaf4]">{next.year} års nedsatta nivå är inte känd än.</p>
+        <p className="mt-3 text-sm text-[#e2eaf4]">{next.year} års nedsatta nivå är inte publicerad än.</p>
       )}
       <p className="mt-4 text-xs text-[#8fafc9] leading-relaxed">
         Bara energiskatten, inkl. moms. Elpris, påslag, nätavgift och fasta avgifter tillkommer.

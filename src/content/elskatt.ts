@@ -5,8 +5,8 @@
 // REDUCED_ENERGY_TAX_ORE i src/lib/energyTax.ts ändras först när 2027 års nivå
 // är beslutad – och då i samma commit som den här filen.
 //
-// När next.status blir "beslutad" ska ingressen och "Läget just nu" på
-// /elskatt skrivas om till den beslutade nivån.
+// När next.status ändras ska ingressen, "Läget just nu", FAQ och Aktuellt-
+// rutan skrivas om för hand.
 
 export interface ElskattSource {
   /** Länktext på sidan, t.ex. "riksdagen.se". */
@@ -33,12 +33,18 @@ export interface Elskatt {
   previous: { year: number; ordinary: number };
   next: {
     year: number;
-    status: "osäker" | "beslutad";
-    /** Om indexeringen inte stoppas. */
-    ifIndexed: number;
-    /** Om regeringens besked genomförs. */
-    ifStopped: number;
-    /** Nedsatt nivå nästa år; null = inte känd än. */
+    /** "föreslagen" = regeringen har lagt förslag, riksdagen har inte röstat. */
+    status: "osäker" | "föreslagen" | "beslutad";
+    /** Nivån från 1 januari enligt gällande lag (indexerad). */
+    january: number;
+    /** Regeringens föreslagna nivå … */
+    proposed: number;
+    /** … från detta datum ("YYYY-MM-DD"). */
+    proposedFrom: string;
+    /** Regeringens beräkning: så mycket förslaget sparar 2027 för 20 000 kWh/år, kr inkl. moms, jämfört med 36,2 öre hela året. */
+    govSavingsKr: number;
+    govSavingsSource: ElskattSource;
+    /** Nedsatt nivå nästa år; null = inte publicerad än. */
     reduced: number | null;
   };
   /** Nyaste först. Nya händelser läggs överst. */
@@ -76,20 +82,39 @@ const SRC = {
     title: "Regeringen, ”Mer pengar i plånböckerna” (september 2025)",
     url: "https://regeringen.se/pressmeddelanden/2025/09/mer-pengar-i-planbockerna/",
   },
+  forslag: {
+    label: "regeringen.se",
+    title: "Regeringen, ”Regeringen föreslår återställd elskatt från och med februari 2027” (21 december 2026)",
+    url: "https://www.regeringen.se/pressmeddelanden/2026/12/regeringen-foreslar-aterstalld-elskatt-fran-och-med-februari-2027/",
+  },
+  prop: {
+    label: "riksdagen.se",
+    title: "Riksdagen, prop. 2026/27:34 Extra ändringsbudget för 2027 – Återställd energiskatt på el",
+    url: "https://www.riksdagen.se/sv/dokument-och-lagar/dokument/proposition/extra-andringsbudget-for-2027-aterstalld_he0334/",
+  },
 } satisfies Record<string, ElskattSource>;
 
 export const ELSKATT: Elskatt = {
-  updated: "2026-12-15",
+  updated: "2026-12-21",
   current: { year: 2026, ordinary: 36.0, reduced: 26.4 },
   previous: { year: 2025, ordinary: 43.9 },
   next: {
     year: 2027,
-    status: "osäker",
-    ifIndexed: 36.2,
-    ifStopped: 36.0,
+    status: "föreslagen",
+    january: 36.2,
+    proposed: 36.0,
+    proposedFrom: "2027-02-01",
+    govSavingsKr: 44,
+    govSavingsSource: SRC.forslag,
     reduced: null,
   },
   timeline: [
+    {
+      date: "2026-12-21",
+      label: "21 december 2026",
+      text: "Regeringen föreslår i en extra ändringsbudget att energiskatten på el sänks från 36,2 till 36,0 öre/kWh från den 1 februari 2027 (prop. 2026/27:34). Riksdagens motionstid slutar 15 januari 2027.",
+      sources: [SRC.forslag, SRC.prop],
+    },
     {
       date: "2026-12-13",
       label: "13 december 2026",

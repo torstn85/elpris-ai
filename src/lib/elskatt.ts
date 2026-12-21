@@ -24,8 +24,8 @@ export const taxPerYear = (kwh: number, reduced: boolean) =>
 /** Så mycket lägre årets vanliga nivå är än föregående års, per år inkl. moms. */
 export const savingVsPrevious = (kwh: number) => krPerYear(kwh, tenths(previous.ordinary) - tenths(current.ordinary));
 
-/** Så mycket mer det blir nästa år om indexeringen inte stoppas, per år inkl. moms. */
-export const extraIfIndexed = (kwh: number) => krPerYear(kwh, tenths(next.ifIndexed) - tenths(current.ordinary));
+/** Så mycket mer det blir om januarinivån (36,2) skulle gälla hela nästa år, per år inkl. moms. */
+export const extraIfIndexed = (kwh: number) => krPerYear(kwh, tenths(next.january) - tenths(current.ordinary));
 
 /** Skillnad i öre/kWh exkl. moms, utan flyttalsrester (36,2 − 36,0 = 0,2). */
 export const oreDiff = (a: number, b: number) => (tenths(a) - tenths(b)) / 10;

@@ -10,8 +10,8 @@ export interface AktuelltItem {
 
 export const AKTUELLT: AktuelltItem[] = [
   {
-    date: "15 dec",
-    text: "Elskatten 2027: indexeringen stoppades inte i budgeten – regeringen säger att den ska bort. Se läget →",
+    date: "21 dec",
+    text: "Elskatten: 36,2 öre från nyår – regeringen föreslår 36,0 öre igen från 1 februari. Se läget →",
     href: "/elskatt",
   },
   {
