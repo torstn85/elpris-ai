@@ -119,7 +119,7 @@ export default function ArticlePage({ params }: PageProps) {
             name: f.question,
             acceptedAnswer: {
               '@type': 'Answer',
-              text: f.answer,
+              text: f.link ? `${f.answer} ${f.link.text}.` : f.answer,
             },
           })),
         }
