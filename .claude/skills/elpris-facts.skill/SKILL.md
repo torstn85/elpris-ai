@@ -98,6 +98,16 @@ Spotpriset **sätts en gång per dygn** i day-ahead-auktionen på Nord Pool — 
 - Med **rörligt månadspris** betalar du ett snittpris oavsett när du förbrukar.
 - Skriv ALDRIG "rörligt elavtal" som förutsättning för att flytta förbrukning eller för batteri-arbitrage.
 
+## Anvisade elavtal
+
+- **Vem får anvisat avtal:** 94 % av anvisningarna skedde vid byte av bostad, 3 % när ett tidsbundet avtal löpt ut (Ei R2022:05).
+- **Sedan 2017:** det ska framgå av fakturan att avtalet är anvisat, och uppsägningstiden är högst 14 dagar.
+- **Pris:** Ei konstaterade 2022 att anvisade avtal i de flesta fall varit dyrare än övriga avtal. Skriv "oftast dyrare" – **inga procent** för hur mycket dyrare.
+- **Elpriskollen** (elpriskollen.se) är Ei:s oberoende jämförelsesajt. Elhandlarna rapporterar in sina avtal där, även anvisade. Hänvisa till jämförpriset.
+- **Från 1 juli 2027** (prop. 2025/26:240): anvisade avtal tas bort. Befintliga anvisade kunder får villkoren i ett av elhandlarens vanliga avtal. **Sistahandsleverantör** = den elhandlare som har störst marknadsandel i området; den tar över när en elhandlare inte kan leverera – den ersätter inte ett eget avtal vid flytt.
+- **Rätt till leverans** kräver både nätavtal och elhandelsavtal (12 kap. 1 §). Skriv "inget avtal – ingen el" för flytt efter 1 juli 2027.
+- **Terminologi:** skriv aldrig "tillsvidareavtal" eller "nödavtal" om anvisat avtal. Det är elnätsföretaget som anvisar en elhandlare – avtalet kommer inte "från nätbolaget".
+
 ## SE3/SE4-gränsen genom Halland (kritisk lokal geografi)
 
 Sveriges tydligaste exempel på elprisgeografi som INTE följer länsgränserna.
