@@ -3,12 +3,13 @@
 // hamnar i startsidans JavaScript.
 
 import Link from "next/link";
-import { AKTUELLT } from "@/content/aktuellt";
+import { aktuellt } from "@/content/aktuellt";
+import { stockholmISODate } from "@/lib/time";
 
 const NB = " ";
 
 export default function Aktuellt() {
-  const items = AKTUELLT.slice(0, 3);
+  const items = aktuellt(stockholmISODate());
   if (items.length === 0) return null;
 
   return (

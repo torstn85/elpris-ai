@@ -149,7 +149,7 @@ export async function calculateCost(input: CostToolInput): Promise<object> {
 
   const reduced = city?.reducedEnergyTax === true;
   const spotOre = quarters.reduce((s, q) => s + q.ore, 0) / quarters.length;
-  const r = priceFor(spotOre, reduced, kWh);
+  const r = priceFor(spotOre, reduced, kWh, date);
   let window: { avg: number; days: number } | null = null;
   try {
     window = await windowAverage(area, date);

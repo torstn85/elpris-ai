@@ -3,6 +3,11 @@ import HomeClient from "./HomeClient";
 import Aktuellt from "@/components/home/Aktuellt";
 import { pageMeta } from "@/lib/seo";
 
+// Aktuellt-rutan har tidsstyrda rader (src/content/aktuellt.ts). Sidan byggs
+// om högst en gång i timmen (ISR-skrivningar delas av teamet), så en ny rad
+// syns senast någon timme efter midnatt.
+export const revalidate = 3600;
+
 export const metadata: Metadata = pageMeta({
   path: "/",
   title: "elpris.ai — Realtidspriser och AI-rådgivning för svensk el",

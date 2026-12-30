@@ -3,7 +3,11 @@ import path from "path";
 import matter from "gray-matter";
 import type { MetadataRoute } from "next";
 import { CITIES } from "@/lib/cities";
-import { ELSKATT } from "@/content/elskatt";
+import { elskatt } from "@/content/elskatt";
+import { stockholmISODate } from "@/lib/time";
+
+// /elskatts lastmod beror på datum (elskatt(datum)), så sitemapen byggs om varje timme.
+export const revalidate = 3600;
 
 const BASE_URL = "https://www.elpris.ai";
 const CONTENT_DIR = path.join(process.cwd(), "src/content/guider");
@@ -80,7 +84,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       url: `${BASE_URL}/elskatt`,
-      lastModified: new Date(ELSKATT.updated),
+      lastModified: new Date(elskatt(stockholmISODate()).updated),
       changeFrequency: "weekly",
       priority: 0.8,
     },

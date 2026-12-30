@@ -4,8 +4,6 @@
 // 7,9 öre (i flyttal blir det 7,8999… och 2 000 kWh avrundas då till 197 kr
 // i stället för 198).
 
-import { ELSKATT } from "@/content/elskatt";
-
 /** Öre/kWh → heltal tiondels öre. */
 const tenths = (ore: number) => Math.round(ore * 10);
 
@@ -15,17 +13,12 @@ function krPerYear(kwh: number, tenthsOre: number): number {
   return Math.round((kwh * tenthsOre * 125) / 100_000);
 }
 
-const { current, previous, next } = ELSKATT;
+/** Energiskatt per år inkl. moms med nivån `ore` (öre/kWh exkl. moms). */
+export const taxPerYear = (kwh: number, ore: number) => krPerYear(kwh, tenths(ore));
 
-/** Energiskatt per år inkl. moms med årets nivå. */
-export const taxPerYear = (kwh: number, reduced: boolean) =>
-  krPerYear(kwh, tenths(reduced ? current.reduced : current.ordinary));
-
-/** Så mycket lägre årets vanliga nivå är än föregående års, per år inkl. moms. */
-export const savingVsPrevious = (kwh: number) => krPerYear(kwh, tenths(previous.ordinary) - tenths(current.ordinary));
-
-/** Så mycket mer det blir om januarinivån (36,2) skulle gälla hela nästa år, per år inkl. moms. */
-export const extraIfIndexed = (kwh: number) => krPerYear(kwh, tenths(next.january) - tenths(current.ordinary));
+/** Skillnaden per år inkl. moms mellan nivåerna `higher` och `lower` (öre/kWh exkl. moms). */
+export const diffPerYear = (kwh: number, higher: number, lower: number) =>
+  krPerYear(kwh, tenths(higher) - tenths(lower));
 
 /** Skillnad i öre/kWh exkl. moms, utan flyttalsrester (36,2 − 36,0 = 0,2). */
 export const oreDiff = (a: number, b: number) => (tenths(a) - tenths(b)) / 10;

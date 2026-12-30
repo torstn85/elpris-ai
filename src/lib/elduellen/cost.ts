@@ -51,13 +51,18 @@ export function formatCost(kr: number): string {
   return `${nf(2).format(kr)} kr`;
 }
 
-/** Kostnad för `kWh` vid ett givet spotpris. Används även av chatbotens calculate_cost. */
+/**
+ * Kostnad för `kWh` vid ett givet spotpris, med energiskatten som gäller
+ * `date` ("YYYY-MM-DD", svenskt datum). Används även av chatbotens calculate_cost.
+ */
 export function priceFor(
   spotOre: number,
   reducedTax: boolean,
   kWh: number,
+  date: string,
 ): CostResult {
-  const taxOre = energyTaxOre(reducedTax);
+  const tax = energyTaxOre(date);
+  const taxOre = reducedTax ? tax.reduced : tax.ordinary;
   const krPerKwh = ((spotOre + taxOre) * VAT_FACTOR) / 100;
   const costKr = kWh * krPerKwh;
   return {
@@ -91,13 +96,14 @@ export function costAtTime(
   quarters: Quarter[],
   hour: number,
   reducedTax: boolean,
+  date: string,
 ): CostResult | null {
   const i = startIndex(quarters, hour);
   const n = quarterCount(activity.durationMin);
   if (i < 0 || i + n > quarters.length) return null;
   const window = quarters.slice(i, i + n);
   const spot = window.reduce((s, q) => s + q.ore, 0) / window.length;
-  return priceFor(spot, reducedTax, activity.kWh);
+  return priceFor(spot, reducedTax, activity.kWh, date);
 }
 
 /** Kostnad räknad på dygnets snittpris. */
@@ -105,10 +111,11 @@ export function costDailyAverage(
   activity: Activity,
   quarters: Quarter[],
   reducedTax: boolean,
+  date: string,
 ): CostResult | null {
   if (quarters.length === 0) return null;
   const spot = quarters.reduce((s, q) => s + q.ore, 0) / quarters.length;
-  return priceFor(spot, reducedTax, activity.kWh);
+  return priceFor(spot, reducedTax, activity.kWh, date);
 }
 
 /** Tillåtna starttimmar (hela timmar) där aktiviteten ryms före midnatt. */

@@ -1,12 +1,15 @@
 // Energiskatten på el – läget just nu. Läses av /elskatt (text, räknare, FAQ)
 // och Aktuellt-rutan på startsidan.
 //
-// Allt som ändras när politiken ändras ligger här. ENERGY_TAX_ORE och
-// REDUCED_ENERGY_TAX_ORE i src/lib/energyTax.ts ändras först när 2027 års nivå
-// är beslutad – och då i samma commit som den här filen.
+// Allt som ändras när politiken ändras ligger här. Själva nivåerna (vanlig och
+// nedsatt) kommer från energyTaxOre(datum) i src/lib/energyTax.ts. Läs sidans
+// data via elskatt(datum), så att text, räknare och tidslinje slår om vid
+// midnatt 1 januari 2027 utan deploy.
 //
-// När next.status ändras ska ingressen, "Läget just nu", FAQ och Aktuellt-
-// rutan skrivas om för hand.
+// När next.status ändras (eller nivån från 1 februari aktiveras i energyTax.ts)
+// ska ingressen, "Läget just nu", FAQ och Aktuellt-rutan skrivas om för hand.
+
+import { energyTaxOre } from "@/lib/energyTax";
 
 export interface ElskattSource {
   /** Länktext på sidan, t.ex. "riksdagen.se". */
@@ -28,7 +31,9 @@ export interface ElskattEvent {
 export interface Elskatt {
   /** "Senast uppdaterad" på sidan, Article.dateModified och sitemapens lastmod. */
   updated: string;
-  /** Öre/kWh exkl. moms. */
+  /** true från 1 januari 2027: indexeringen har slagit igenom (36,2 öre). */
+  indexed: boolean;
+  /** Öre/kWh exkl. moms. Nivåerna från energyTaxOre(datum). */
   current: { year: number; ordinary: number; reduced: number };
   previous: { year: number; ordinary: number };
   next: {
@@ -47,9 +52,12 @@ export interface Elskatt {
     /** Nedsatt nivå nästa år; null = inte publicerad än. */
     reduced: number | null;
   };
-  /** Nyaste först. Nya händelser läggs överst. */
+  /** Nyaste först. Nya händelser läggs överst. Händelser med datum efter i dag visas inte. */
   timeline: ElskattEvent[];
 }
+
+/** Dagen då indexeringen slår igenom. */
+const INDEXED_FROM = "2027-01-01";
 
 const SRC = {
   energi: {
@@ -94,9 +102,9 @@ const SRC = {
   },
 } satisfies Record<string, ElskattSource>;
 
-export const ELSKATT: Elskatt = {
+/** Det som inte beror på datum. Läs via elskatt(datum). */
+const BASE: Omit<Elskatt, "indexed" | "current"> = {
   updated: "2026-12-21",
-  current: { year: 2026, ordinary: 36.0, reduced: 26.4 },
   previous: { year: 2025, ordinary: 43.9 },
   next: {
     year: 2027,
@@ -109,6 +117,12 @@ export const ELSKATT: Elskatt = {
     reduced: null,
   },
   timeline: [
+    {
+      date: "2027-01-01",
+      label: "1 januari 2027",
+      text: "Energiskatten räknas upp till 36,2 öre/kWh exkl. moms enligt den årliga indexeringen.",
+      sources: [SRC.tn],
+    },
     {
       date: "2026-12-21",
       label: "21 december 2026",
@@ -141,3 +155,17 @@ export const ELSKATT: Elskatt = {
     },
   ],
 };
+
+/** Läget för /elskatt ett visst datum ("YYYY-MM-DD", svenskt datum). */
+export function elskatt(date: string): Elskatt {
+  const indexed = date >= INDEXED_FROM;
+  const tax = energyTaxOre(date);
+  return {
+    ...BASE,
+    indexed,
+    updated: indexed && BASE.updated < INDEXED_FROM ? INDEXED_FROM : BASE.updated,
+    current: { year: Number(date.slice(0, 4)), ...tax },
+    next: { ...BASE.next, reduced: indexed ? energyTaxOre(INDEXED_FROM).reduced : BASE.next.reduced },
+    timeline: BASE.timeline.filter((e) => e.date <= date),
+  };
+}

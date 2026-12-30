@@ -5,7 +5,7 @@ import Elduellen from "@/components/elduellen/Elduellen";
 import { loadDayPrices } from "@/lib/elduellen/prices";
 import { addDays, generatePuzzle } from "@/lib/elduellen/generate";
 import { stockholmISODate } from "@/lib/time";
-import { ELDUELLEN_FAQS } from "./faq";
+import { elduellenFaqs } from "./faq";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -45,6 +45,7 @@ export default async function ElduellenPage() {
   if (process.env.NEXT_PUBLIC_GAMES_ENABLED !== "true") notFound();
 
   const date = stockholmISODate();
+  const faqs = elduellenFaqs(date);
   const [today, tomorrow] = await Promise.all([
     loadDayPrices(date),
     loadDayPrices(addDays(date, 1)),
@@ -58,7 +59,7 @@ export default async function ElduellenPage() {
           __html: JSON.stringify({
             "@context": "https://schema.org",
             "@type": "FAQPage",
-            mainEntity: ELDUELLEN_FAQS.map((f) => ({
+            mainEntity: faqs.map((f) => ({
               "@type": "Question",
               name: f.question,
               acceptedAnswer: { "@type": "Answer", text: f.answer },
@@ -105,7 +106,7 @@ export default async function ElduellenPage() {
               Vanliga frågor om Elduellen
             </h2>
             <div className="mt-4 flex flex-col gap-3">
-              {ELDUELLEN_FAQS.map((f) => (
+              {faqs.map((f) => (
                 <details
                   key={f.question}
                   className="group rounded-2xl border border-muted bg-surface p-4"

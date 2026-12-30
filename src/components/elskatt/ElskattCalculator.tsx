@@ -1,11 +1,12 @@
 "use client";
 
 // Räknare på /elskatt. Standardvärdena (20 000 kWh, vanlig energiskatt) finns
-// redan i server-HTML. Nivåerna kommer från src/content/elskatt.ts.
+// redan i server-HTML. Nivåerna kommer som prop från sidan (elskatt(datum) i
+// src/content/elskatt.ts), så att serverns svenska datum styr – inte besökarens klocka.
 
 import { useState } from "react";
-import { ELSKATT } from "@/content/elskatt";
-import { extraIfIndexed, savingVsPrevious, taxPerYear } from "@/lib/elskatt";
+import type { Elskatt } from "@/content/elskatt";
+import { diffPerYear, taxPerYear } from "@/lib/elskatt";
 import { krInt, ore1 } from "@/lib/format/ore";
 
 const NB = " ";
@@ -20,21 +21,37 @@ const PRESETS = [
 
 const kr = (v: number) => `${krInt(v)}${NB}kr`;
 
-export default function ElskattCalculator() {
+interface Props {
+  current: Elskatt["current"];
+  previous: Elskatt["previous"];
+  /** Jämförelsen "Mer om … skulle gälla hela året"; null = visas inte. */
+  indexedAllYear: { year: number; ordinary: number } | null;
+  /** Visa "… års nedsatta nivå är inte publicerad än" vid nedsatt. */
+  reducedPendingYear: number | null;
+}
+
+export default function ElskattCalculator({ current, previous, indexedAllYear, reducedPendingYear }: Props) {
   const [input, setInput] = useState(String(DEFAULT_KWH));
   const [reduced, setReduced] = useState(false);
 
   const kwh = Math.min(Number(input.replace(/\D/g, "")) || 0, MAX_KWH);
-  const { current, previous, next } = ELSKATT;
-
   const rows: { label: string; value: string }[] = [
-    { label: `Energiskatt per år ${current.year}`, value: kr(taxPerYear(kwh, reduced)) },
+    {
+      label: `Energiskatt per år ${current.year}`,
+      value: kr(taxPerYear(kwh, reduced ? current.reduced : current.ordinary)),
+    },
   ];
   if (!reduced) {
-    rows.push(
-      { label: `Lägre än med ${previous.year} års nivå`, value: kr(savingVsPrevious(kwh)) },
-      { label: `Mer om ${ore1(next.january)}${NB}öre skulle gälla hela ${next.year}`, value: kr(extraIfIndexed(kwh)) },
-    );
+    rows.push({
+      label: `Lägre än med ${previous.year} års nivå`,
+      value: kr(diffPerYear(kwh, previous.ordinary, current.ordinary)),
+    });
+    if (indexedAllYear) {
+      rows.push({
+        label: `Mer om ${ore1(indexedAllYear.ordinary)}${NB}öre skulle gälla hela ${indexedAllYear.year}`,
+        value: kr(diffPerYear(kwh, indexedAllYear.ordinary, current.ordinary)),
+      });
+    }
   }
 
   return (
@@ -98,8 +115,8 @@ export default function ElskattCalculator() {
           </div>
         ))}
       </dl>
-      {reduced && next.reduced === null && (
-        <p className="mt-3 text-sm text-[#e2eaf4]">{next.year} års nedsatta nivå är inte publicerad än.</p>
+      {reduced && reducedPendingYear !== null && (
+        <p className="mt-3 text-sm text-[#e2eaf4]">{reducedPendingYear} års nedsatta nivå är inte publicerad än.</p>
       )}
       <p className="mt-4 text-xs text-[#8fafc9] leading-relaxed">
         Bara energiskatten, inkl. moms. Elpris, påslag, nätavgift och fasta avgifter tillkommer.

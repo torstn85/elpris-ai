@@ -177,8 +177,8 @@ function makeOption(
   const q = quarters(ctx, city);
   const cost: CostResult | null =
     activity.priceMode === "dygnssnitt"
-      ? costDailyAverage(activity, q, reduced)
-      : costAtTime(activity, q, hour!, reduced);
+      ? costDailyAverage(activity, q, reduced, ctx.date)
+      : costAtTime(activity, q, hour!, reduced, ctx.date);
   if (!cost) return null;
   return {
     activityId: activity.id,
