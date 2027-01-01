@@ -315,7 +315,7 @@ export default function HomeClient({ aktuellt }: { aktuellt?: ReactNode }) {
                 <span>🧺</span>
                 <span className="text-[#8fafc9]">Tvätt/disk billigast:</span>
                 <span className="text-[#22C55E] font-semibold">{cheap.label}</span>
-                <span className="text-[#8fafc9]">{cheap.avg <= 0 ? "⚡ Gratis!" : `(${cheap.avg} öre)`}</span>
+                <span className="text-[#8fafc9]">{`(${cheap.avg < 0 ? "negativt spotpris: " : ""}${ore1(cheap.avg)}\u00A0öre)`}</span>
               </Link>
               <Link
                 href="/guider/spara-el/ladda-elbil-billigt"
@@ -324,7 +324,7 @@ export default function HomeClient({ aktuellt }: { aktuellt?: ReactNode }) {
                 <span>🚗</span>
                 <span className="text-[#8fafc9]">Ladda elbil billigast:</span>
                 <span className="text-[#22C55E] font-semibold">{cheap.label}</span>
-                <span className="text-[#8fafc9]">{cheap.avg <= 0 ? "⚡ Gratis!" : `(${cheap.avg} öre)`}</span>
+                <span className="text-[#8fafc9]">{`(${cheap.avg < 0 ? "negativt spotpris: " : ""}${ore1(cheap.avg)}\u00A0öre)`}</span>
               </Link>
             </div>
           )}
