@@ -67,7 +67,8 @@ Skriv ALDRIG exakta kr-belopp för Grön teknik-besparing. Installatörens offer
 - Fram till dess väljer **varje elnätsbolag själv** om det tar ut effektavgift.
 - Skriv ALDRIG "brett införda", "de flesta elnätsbolag" eller "obligatoriskt" om effekttariffer.
 - Källa: Energimarknadsbyrån, "Effekttariffer"
-- Godkänd formulering: "Allt fler nätbolag tar ut en effektavgift – kolla din nätfaktura." Effekttoppen mäts av nätbolaget, ofta per timme.
+- Regeringen stoppade kravet på effektavgift 13 mars 2026. Ellevio slopade sin effektavgift för säkringskunder från 1 juni 2026. Nätbolag får fortfarande ha effektavgift. Skriv aldrig att "allt fler" har den.
+- Godkänd formulering: "Kravet på effektavgift är borttaget sedan 2026. Flera stora nätbolag har slopat den, men vissa har den kvar – kolla din nätfaktura." Effekttoppen mäts av nätbolaget, ofta per timme.
 
 ## Batterilager — Boverkets 20 kWh-regel
 
